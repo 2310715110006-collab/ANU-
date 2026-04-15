@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <style>
+      body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #eef2f3; }
+      .container { max-width: 450px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+      h2 { text-align: center; color: #2c3e50; }
+      label { display: block; margin-bottom: 5px; color: #34495e; font-weight: bold; margin-top: 10px; }
+      
+      input, select { 
+        width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #bdc3c7; 
+        border-radius: 8px; box-sizing: border-box; font-size: 14px;
+      }
+      
+      /* Gaya khusus untuk pilihan tipe */
+      .tipe-box { display: flex; gap: 10px; margin-bottom: 15px; }
+      .tipe-option { flex: 1; text-align: center; border: 2px solid #bdc3c7; padding: 10px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
+      
+      button { 
+        width: 100%; padding: 15px; background-color: #3498db; color: white; border: none; 
+        border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px;
+      }
+      button:hover { background-color: #2980b9; }
+      #pesan { margin-top: 20px; text-align: center; font-weight: bold; }
+    </style>
+  </head>
+  <body>
+    <div class="container">
+      <h2>Catatan Keuangan</h2>
+      <form id="formKeuangan" onsubmit="handleFormSubmit(event)">
+        
+        <label for="nama">Nama:</label>
+        <input type="text" id="nama" name="nama" required placeholder="Nama Anda">
+
+        <label>Tipe Transaksi:</label>
+        <select name="tipe" id="tipe" required>
+          <option value="Pemasukan" style="color: green;">+ Pemasukan (Menabung)</option>
+          <option value="Pengeluaran" style="color: red;">- Pengeluaran (Ambil Tabungan)</option>
+        </select>
+
+        <label for="jumlah">Jumlah (Rp):</label>
+        <input type="number" id="jumlah" name="jumlah" required placeholder="Contoh: 100000">
+
+        <label for="keterangan">Keterangan:</label>
+        <input type="text" id="keterangan" name="keterangan" placeholder="Contoh: Uang saku atau beli buku">
+
+        <button type="submit" id="btnSimpan">Simpan Transaksi</button>
+      </form>
+      <div id="pesan"></div>
+    </div>
+
+    <script>
+      function handleFormSubmit(event) {
+        event.preventDefault();
+        var btn = document.getElementById('btnSimpan');
+        btn.disabled = true;
+        btn.innerHTML = "Sedang Menyimpan...";
+        
+        google.script.run
+          .withSuccessHandler(function(res) {
+            var p = document.getElementById('pesan');
+            p.innerHTML = res;
+            p.style.color = "green";
+            document.getElementById('formKeuangan').reset();
+            btn.disabled = false;
+            btn.innerHTML = "Simpan Transaksi";
+          })
+          .withFailureHandler(function(err) {
+            document.getElementById('pesan').innerHTML = "Error: " + err;
+            document.getElementById('pesan').style.color = "red";
+            btn.disabled = false;
+            btn.innerHTML = "Simpan Transaksi";
+          })
+          .simpanData(document.getElementById('formKeuangan'));
+      }
+    </script>
+  </body>
+</html>
