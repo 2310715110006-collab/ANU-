@@ -2,78 +2,165 @@
 <html>
   <head>
     <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-      body { font-family: 'Segoe UI', sans-serif; padding: 20px; background-color: #eef2f3; }
-      .container { max-width: 450px; margin: auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
-      h2 { text-align: center; color: #2c3e50; }
-      label { display: block; margin-bottom: 5px; color: #34495e; font-weight: bold; margin-top: 10px; }
-      
+      /* Desain Modern bergaya Aplikasi Mobile */
+      body { 
+        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+        background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
+        margin: 0;
+        padding: 20px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+      }
+      .card { 
+        background: #ffffff; 
+        width: 100%;
+        max-width: 380px; 
+        padding: 30px 25px; 
+        border-radius: 20px; 
+        box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
+        box-sizing: border-box;
+      }
+      h2 { 
+        text-align: center; 
+        color: #2c3e50; 
+        margin-top: 0;
+        font-size: 24px;
+        margin-bottom: 25px;
+      }
+      .form-group {
+        margin-bottom: 18px;
+      }
+      label { 
+        font-size: 13px;
+        font-weight: 700; 
+        color: #7f8c8d; 
+        display: block; 
+        margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
       input, select { 
-        width: 100%; padding: 12px; margin-bottom: 10px; border: 1px solid #bdc3c7; 
-        border-radius: 8px; box-sizing: border-box; font-size: 14px;
+        width: 100%; 
+        padding: 12px 15px; 
+        border-radius: 10px; 
+        border: 2px solid #ecf0f1; 
+        background-color: #f8f9fa;
+        box-sizing: border-box; 
+        font-size: 15px; 
+        color: #2c3e50;
+        transition: border-color 0.3s;
       }
-      
-      /* Gaya khusus untuk pilihan tipe */
-      .tipe-box { display: flex; gap: 10px; margin-bottom: 15px; }
-      .tipe-option { flex: 1; text-align: center; border: 2px solid #bdc3c7; padding: 10px; border-radius: 8px; cursor: pointer; transition: 0.3s; }
-      
+      input:focus, select:focus {
+        outline: none;
+        border-color: #3498db;
+        background-color: #ffffff;
+      }
       button { 
-        width: 100%; padding: 15px; background-color: #3498db; color: white; border: none; 
-        border-radius: 8px; cursor: pointer; font-size: 16px; font-weight: bold; margin-top: 10px;
+        width: 100%; 
+        padding: 15px; 
+        background: linear-gradient(to right, #3498db, #2980b9);
+        color: white; 
+        border: none; 
+        border-radius: 10px;
+        font-size: 16px; 
+        font-weight: bold; 
+        cursor: pointer; 
+        margin-top: 15px; 
+        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        transition: transform 0.2s, box-shadow 0.2s;
       }
-      button:hover { background-color: #2980b9; }
-      #pesan { margin-top: 20px; text-align: center; font-weight: bold; }
+      button:active {
+        transform: translateY(2px);
+      }
+      button:disabled { 
+        background: #bdc3c7; 
+        box-shadow: none;
+        cursor: not-allowed; 
+      }
+      #pesan { 
+        text-align: center; 
+        font-weight: 600; 
+        margin-top: 20px; 
+        font-size: 14px;
+        min-height: 20px;
+      }
     </style>
   </head>
   <body>
-    <div class="container">
-      <h2>Catatan Keuangan</h2>
-      <form id="formKeuangan" onsubmit="handleFormSubmit(event)">
+
+    <div class="card">
+      <h2>Catat Keuangan</h2>
+      
+      <form id="myForm" onsubmit="kirimKeSheet(event)">
         
-        <label for="nama">Nama:</label>
-        <input type="text" id="nama" name="nama" required placeholder="Nama Anda">
+        <div class="form-group">
+          <label>Nama Penabung</label>
+          <input type="text" name="nama" required placeholder="Siapa yang menabung?">
+        </div>
 
-        <label>Tipe Transaksi:</label>
-        <select name="tipe" id="tipe" required>
-          <option value="Pemasukan" style="color: green;">+ Pemasukan (Menabung)</option>
-          <option value="Pengeluaran" style="color: red;">- Pengeluaran (Ambil Tabungan)</option>
-        </select>
+        <div class="form-group">
+          <label>Jenis Transaksi</label>
+          <select name="tipe" required>
+            <option value="" disabled selected>-- Pilih Transaksi --</option>
+            <option value="Pemasukan">🟢 Pemasukan (Menabung)</option>
+            <option value="Pengeluaran">🔴 Pengeluaran (Menarik)</option>
+          </select>
+        </div>
 
-        <label for="jumlah">Jumlah (Rp):</label>
-        <input type="number" id="jumlah" name="jumlah" required placeholder="Contoh: 100000">
+        <div class="form-group">
+          <label>Jumlah (Rp)</label>
+          <input type="number" name="jumlah" required placeholder="0">
+        </div>
 
-        <label for="keterangan">Keterangan:</label>
-        <input type="text" id="keterangan" name="keterangan" placeholder="Contoh: Uang saku atau beli buku">
+        <div class="form-group">
+          <label>Keterangan</label>
+          <input type="text" name="keterangan" placeholder="Contoh: Sisa uang jajan">
+        </div>
 
-        <button type="submit" id="btnSimpan">Simpan Transaksi</button>
+        <button type="submit" id="tombolSimpan">Simpan Transaksi</button>
       </form>
+      
       <div id="pesan"></div>
     </div>
 
     <script>
-      function handleFormSubmit(event) {
-        event.preventDefault();
-        var btn = document.getElementById('btnSimpan');
-        btn.disabled = true;
-        btn.innerHTML = "Sedang Menyimpan...";
+      function kirimKeSheet(event) {
+        event.preventDefault(); 
+        
+        var tombol = document.getElementById('tombolSimpan');
+        tombol.disabled = true;
+        tombol.innerText = "Mencatat ke sistem...";
+        document.getElementById('pesan').innerText = "";
         
         google.script.run
-          .withSuccessHandler(function(res) {
-            var p = document.getElementById('pesan');
-            p.innerHTML = res;
-            p.style.color = "green";
-            document.getElementById('formKeuangan').reset();
-            btn.disabled = false;
-            btn.innerHTML = "Simpan Transaksi";
+          .withSuccessHandler(function(jawabanSukses) {
+            var pesan = document.getElementById('pesan');
+            pesan.innerText = "✔️ " + jawabanSukses;
+            pesan.style.color = "#27ae60";
+            document.getElementById('myForm').reset(); 
+            kembalikanTombol(tombol);
           })
-          .withFailureHandler(function(err) {
-            document.getElementById('pesan').innerHTML = "Error: " + err;
-            document.getElementById('pesan').style.color = "red";
-            btn.disabled = false;
-            btn.innerHTML = "Simpan Transaksi";
+          .withFailureHandler(function(jawabanGagal) {
+            var pesan = document.getElementById('pesan');
+            pesan.innerText = "❌ Gagal: " + jawabanGagal.message;
+            pesan.style.color = "#c0392b";
+            kembalikanTombol(tombol);
           })
-          .simpanData(document.getElementById('formKeuangan'));
+          .simpanData(document.getElementById('myForm'));
+      }
+
+      function kembalikanTombol(tombol) {
+        tombol.disabled = false;
+        tombol.innerText = "Simpan Transaksi";
+        setTimeout(function() {
+          document.getElementById('pesan').innerText = "";
+        }, 5000);
       }
     </script>
+    
   </body>
 </html>
