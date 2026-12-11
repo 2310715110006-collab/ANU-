@@ -1,166 +1,1021 @@
 <!DOCTYPE html>
-<html>
-  <head>
-    <base target="_top">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-      /* Desain Modern bergaya Aplikasi Mobile */
-      body { 
-        font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
-        background: linear-gradient(135deg, #74ebd5 0%, #9face6 100%);
-        margin: 0;
-        padding: 20px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 100vh;
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pemisah Pemasukan</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Roboto', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          animation: {
+            'fade-in': 'fadeIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+          },
+          keyframes: {
+            fadeIn: {
+              '0%': { opacity: '0', transform: 'translateY(8px)' },
+              '100%': { opacity: '1', transform: 'translateY(0)' },
+            }
+          }
+        }
       }
-      .card { 
-        background: #ffffff; 
-        width: 100%;
-        max-width: 380px; 
-        padding: 30px 25px; 
-        border-radius: 20px; 
-        box-shadow: 0 10px 30px rgba(0,0,0,0.15); 
-        box-sizing: border-box;
-      }
-      h2 { 
-        text-align: center; 
-        color: #2c3e50; 
-        margin-top: 0;
-        font-size: 24px;
-        margin-bottom: 25px;
-      }
-      .form-group {
-        margin-bottom: 18px;
-      }
-      label { 
-        font-size: 13px;
-        font-weight: 700; 
-        color: #7f8c8d; 
-        display: block; 
-        margin-bottom: 8px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-      }
-      input, select { 
-        width: 100%; 
-        padding: 12px 15px; 
-        border-radius: 10px; 
-        border: 2px solid #ecf0f1; 
-        background-color: #f8f9fa;
-        box-sizing: border-box; 
-        font-size: 15px; 
-        color: #2c3e50;
-        transition: border-color 0.3s;
-      }
-      input:focus, select:focus {
-        outline: none;
-        border-color: #3498db;
-        background-color: #ffffff;
-      }
-      button { 
-        width: 100%; 
-        padding: 15px; 
-        background: linear-gradient(to right, #3498db, #2980b9);
-        color: white; 
-        border: none; 
-        border-radius: 10px;
-        font-size: 16px; 
-        font-weight: bold; 
-        cursor: pointer; 
-        margin-top: 15px; 
-        box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
-        transition: transform 0.2s, box-shadow 0.2s;
-      }
-      button:active {
-        transform: translateY(2px);
-      }
-      button:disabled { 
-        background: #bdc3c7; 
-        box-shadow: none;
-        cursor: not-allowed; 
-      }
-      #pesan { 
-        text-align: center; 
-        font-weight: 600; 
-        margin-top: 20px; 
-        font-size: 14px;
-        min-height: 20px;
-      }
-    </style>
-  </head>
-  <body>
+    }
+  </script>
+  <style>
+    input[type="range"].gform-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 9999px;
+      background: #e0e0e0;
+      outline: none;
+    }
+    input[type="range"].gform-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-color, #673ab7);
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease;
+    }
+    input[type="range"].gform-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+    }
+    input[type="range"].gform-slider::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--thumb-color, #673ab7);
+      cursor: pointer;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+      transition: transform 0.12s ease;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+  </style>
+</head>
+<body class="bg-[#f0ebf8] text-[#202124] font-sans antialiased min-h-screen py-4 sm:py-8 px-3 sm:px-4">
 
-    <div class="card">
-      <h2>Catat Keuangan</h2>
-      
-      <form id="myForm" onsubmit="kirimKeSheet(event)">
-        
-        <div class="form-group">
-          <label>Nama Penabung</label>
-          <input type="text" name="nama" required placeholder="Siapa yang menabung?">
+  <!-- Toast Notifikasi -->
+  <div id="toast-container" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-full max-w-sm px-4"></div>
+
+  <!-- Modal Konfirmasi Hapus Riwayat -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-[1px] p-4">
+    <div class="bg-white rounded-[8px] shadow-xl max-w-sm w-full p-6 animate-fade-in">
+      <h3 class="text-base font-medium text-[#202124] mb-2">Hapus semua riwayat perhitungan?</h3>
+      <p class="text-sm text-[#5f6368] mb-6 leading-relaxed">
+        Seluruh catatan perhitungan yang tersimpan di browser ini akan dihapus secara permanen. Pengaturan persentase pos Anda tetap aman.
+      </p>
+      <div class="flex justify-end gap-2">
+        <button id="modal-cancel-btn" type="button" class="px-4 py-2 rounded text-sm font-medium text-[#673ab7] hover:bg-[#f0ebf8]/60 transition cursor-pointer">
+          Batal
+        </button>
+        <button id="modal-confirm-btn" type="button" class="px-4 py-2 rounded text-sm font-medium bg-[#d93025] text-white hover:bg-red-700 transition cursor-pointer">
+          Hapus Riwayat
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Container Utama ala Google Form -->
+  <main class="max-w-[680px] mx-auto space-y-3">
+
+    <!-- ==================== VIEW 1: FORMULIR INPUT & KUSTOM PERSENTASE ==================== -->
+    <div id="form-view" class="space-y-3 animate-fade-in">
+
+      <!-- KARTU 1: Judul Form -->
+      <header class="bg-white rounded-[8px] border border-[#dadce0] border-t-[10px] border-t-[#673ab7] shadow-2xs overflow-hidden">
+        <div class="p-5 sm:p-6 space-y-2">
+          <h1 class="text-2xl sm:text-[30px] font-normal text-[#202124] tracking-tight leading-tight">
+            Pemisah Pemasukan Instan
+          </h1>
+          <p class="text-sm text-[#202124] leading-relaxed">
+            Masukkan nominal pemasukan dan atur persentase pembagian sesuai keinginan Anda.
+          </p>
+        </div>
+        <div class="px-5 sm:px-6 py-3 border-t border-[#dadce0] flex items-center justify-between text-xs">
+          <span class="text-[#d93025] font-medium">* Menunjukkan pertanyaan yang wajib diisi</span>
+          <span id="header-ratio-summary" class="text-[#5f6368] font-medium">3 Pos (50% / 30% / 20%)</span>
+        </div>
+      </header>
+
+      <form id="split-form" novalidate class="space-y-3">
+
+        <!-- KARTU 2: Input Nominal Pemasukan -->
+        <section id="card-amount" class="bg-white rounded-[8px] border border-[#dadce0] p-5 sm:p-6 shadow-2xs transition-colors">
+          <div class="mb-1">
+            <label for="input-amount" class="block text-base font-medium text-[#202124]">
+              Nominal Pemasukan Masuk (Rp) <span class="text-[#d93025]">*</span>
+            </label>
+            <p class="text-xs text-[#5f6368] mt-1">Ketik jumlah pemasukan bersih atau gunakan tombol tambah cepat di bawah</p>
+          </div>
+
+          <div class="mt-4">
+            <div class="relative flex items-center border-b-2 border-[#dadce0] focus-within:border-[#673ab7] transition-colors pb-1">
+              <span class="text-xl sm:text-2xl font-medium text-[#5f6368] mr-2.5 select-none">Rp</span>
+              <input
+                type="text"
+                inputmode="numeric"
+                id="input-amount"
+                placeholder="0"
+                autocomplete="off"
+                autofocus
+                class="w-full py-1.5 pr-9 text-2xl sm:text-3xl font-bold text-[#202124] bg-transparent focus:outline-none placeholder:font-normal placeholder:text-[#9aa0a6]"
+              >
+              <button
+                type="button"
+                id="clear-input-x-btn"
+                title="Hapus nominal"
+                aria-label="Hapus nominal"
+                class="hidden absolute right-1 w-7 h-7 rounded-full bg-gray-100 hover:bg-gray-200 active:scale-95 text-[#5f6368] hover:text-[#202124] flex items-center justify-center text-base font-bold transition cursor-pointer"
+              >
+                &times;
+              </button>
+            </div>
+          </div>
+
+          <!-- Tombol Chip Tambah Cepat -->
+          <div class="mt-4 pt-3.5 border-t border-[#f1f3f4]">
+            <span class="block text-[11px] font-medium text-[#5f6368] mb-2">Tambah nominal cepat:</span>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-add="100000" class="quick-add-chip px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0ebf8]/75 hover:bg-[#ede7f6] active:scale-95 text-[#673ab7] border border-[#673ab7]/20 transition cursor-pointer">
+                +100 rb
+              </button>
+              <button type="button" data-add="500000" class="quick-add-chip px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0ebf8]/75 hover:bg-[#ede7f6] active:scale-95 text-[#673ab7] border border-[#673ab7]/20 transition cursor-pointer">
+                +500 rb
+              </button>
+              <button type="button" data-add="1000000" class="quick-add-chip px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0ebf8]/75 hover:bg-[#ede7f6] active:scale-95 text-[#673ab7] border border-[#673ab7]/20 transition cursor-pointer">
+                +1 Jt
+              </button>
+              <button type="button" data-add="5000000" class="quick-add-chip px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0ebf8]/75 hover:bg-[#ede7f6] active:scale-95 text-[#673ab7] border border-[#673ab7]/20 transition cursor-pointer">
+                +5 Jt
+              </button>
+              <button type="button" data-add="10000000" class="quick-add-chip px-3 py-1.5 rounded-full text-xs font-medium bg-[#f0ebf8]/75 hover:bg-[#ede7f6] active:scale-95 text-[#673ab7] border border-[#673ab7]/20 transition cursor-pointer">
+                +10 Jt
+              </button>
+              <button type="button" id="chip-reset-btn" class="px-3 py-1.5 rounded-full text-xs font-medium bg-gray-100 hover:bg-gray-200 active:scale-95 text-[#5f6368] transition cursor-pointer">
+                Reset
+              </button>
+            </div>
+          </div>
+
+          <!-- Pesan Error Validasi Nominal -->
+          <p id="error-amount" class="hidden mt-3 text-xs text-[#d93025] flex items-center gap-1.5">
+            <svg class="w-4 h-4 shrink-0" fill="currentColor" viewBox="0 0 20 20">
+              <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd"/>
+            </svg>
+            <span id="error-amount-text">Pertanyaan ini wajib diisi dengan nominal lebih dari Rp 0</span>
+          </p>
+        </section>
+
+        <!-- KARTU 3: Atur Persentase Pembagian Kustom -->
+        <section id="card-ratios" class="bg-white rounded-[8px] border border-[#dadce0] p-5 sm:p-6 shadow-2xs space-y-4 transition-colors">
+          <div>
+            <h2 class="text-base font-medium text-[#202124]">
+              Atur Persentase Pembagian <span class="text-[#d93025]">*</span>
+            </h2>
+            <p class="text-xs text-[#5f6368] mt-1">Pilih preset cepat atau ubah nama pos, geser slider, dan ketik persentase bebas sesuai kebutuhan</p>
+          </div>
+
+          <!-- Baris Preset Cepat -->
+          <div class="flex flex-wrap items-center gap-2 pt-0.5">
+            <span class="text-xs font-medium text-[#5f6368] mr-0.5">Preset cepat:</span>
+            <button type="button" data-preset="50,30,20" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer">
+              50 / 30 / 20
+            </button>
+            <button type="button" data-preset="60,20,20" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer">
+              60 / 20 / 20
+            </button>
+            <button type="button" data-preset="70,20,10" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer">
+              70 / 20 / 10
+            </button>
+            <button type="button" data-preset="40,30,30" class="preset-btn px-3 py-1.5 rounded-full text-xs font-medium border transition cursor-pointer">
+              40 / 30 / 30
+            </button>
+          </div>
+
+          <!-- Daftar Pos Pembagian Kustom -->
+          <div id="buckets-list" class="space-y-3"></div>
+
+          <!-- Tombol + Tambah Pos Baru -->
+          <div>
+            <button
+              type="button"
+              id="add-bucket-btn"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[8px] border border-dashed border-[#673ab7]/50 text-[#673ab7] hover:bg-[#f0ebf8]/60 active:scale-[0.99] text-xs font-medium transition cursor-pointer"
+            >
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/>
+              </svg>
+              <span>Tambah Pos Baru</span>
+            </button>
+          </div>
+
+          <!-- Indikator Status Total Persentase -->
+          <div id="ratio-status-bar" class="p-3.5 rounded-[8px] border flex flex-wrap items-center justify-between gap-2 transition-colors bg-[#f2fbf5] border-emerald-200">
+            <div class="flex items-center gap-2">
+              <span id="ratio-status-text" class="text-xs sm:text-sm font-semibold text-[#1e8e3e]">
+                Total: 100% ✓
+              </span>
+              <span id="ratio-diff-badge" class="hidden text-xs font-medium px-2 py-0.5 rounded-full"></span>
+            </div>
+
+            <button
+              type="button"
+              id="auto-balance-btn"
+              class="hidden px-3 py-1.5 rounded bg-[#673ab7] hover:bg-[#5e35b1] active:scale-95 text-white text-xs font-medium shadow-2xs transition cursor-pointer"
+            >
+              Pas-kan ke 100%
+            </button>
+          </div>
+        </section>
+
+        <!-- Baris Tombol Aksi Utama -->
+        <div class="pt-1 pb-2 flex items-center justify-between gap-4">
+          <button
+            type="submit"
+            id="submit-btn"
+            class="px-6 py-2.5 rounded-[4px] bg-[#673ab7] hover:bg-[#5e35b1] active:bg-[#512da8] text-white text-sm font-medium shadow-2xs transition cursor-pointer"
+          >
+            Hitung &amp; Pisahkan
+          </button>
+
+          <button
+            type="button"
+            id="clear-form-btn"
+            class="px-3 py-2 rounded-[4px] text-sm font-medium text-[#673ab7] hover:bg-[#673ab7]/10 transition cursor-pointer"
+          >
+            Kosongkan Form
+          </button>
         </div>
 
-        <div class="form-group">
-          <label>Jenis Transaksi</label>
-          <select name="tipe" required>
-            <option value="" disabled selected>-- Pilih Transaksi --</option>
-            <option value="Pemasukan">🟢 Pemasukan (Menabung)</option>
-            <option value="Pengeluaran">🔴 Pengeluaran (Menarik)</option>
-          </select>
-        </div>
-
-        <div class="form-group">
-          <label>Jumlah (Rp)</label>
-          <input type="number" name="jumlah" required placeholder="0">
-        </div>
-
-        <div class="form-group">
-          <label>Keterangan</label>
-          <input type="text" name="keterangan" placeholder="Contoh: Sisa uang jajan">
-        </div>
-
-        <button type="submit" id="tombolSimpan">Simpan Transaksi</button>
       </form>
-      
-      <div id="pesan"></div>
     </div>
 
-    <script>
-      function kirimKeSheet(event) {
-        event.preventDefault(); 
-        
-        var tombol = document.getElementById('tombolSimpan');
-        tombol.disabled = true;
-        tombol.innerText = "Mencatat ke sistem...";
-        document.getElementById('pesan').innerText = "";
-        
-        google.script.run
-          .withSuccessHandler(function(jawabanSukses) {
-            var pesan = document.getElementById('pesan');
-            pesan.innerText = "✔️ " + jawabanSukses;
-            pesan.style.color = "#27ae60";
-            document.getElementById('myForm').reset(); 
-            kembalikanTombol(tombol);
-          })
-          .withFailureHandler(function(jawabanGagal) {
-            var pesan = document.getElementById('pesan');
-            pesan.innerText = "❌ Gagal: " + jawabanGagal.message;
-            pesan.style.color = "#c0392b";
-            kembalikanTombol(tombol);
-          })
-          .simpanData(document.getElementById('myForm'));
+    <!-- ==================== VIEW 2: KARTU HASIL INSTAN ALA GOOGLE FORM ==================== -->
+    <div id="result-view" class="hidden space-y-3 animate-fade-in">
+      <section class="bg-white rounded-[8px] border border-[#dadce0] border-t-[10px] border-t-[#673ab7] shadow-2xs overflow-hidden">
+        <div class="p-5 sm:p-7 space-y-5">
+
+          <!-- Header Konfirmasi -->
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1e8e3e] uppercase tracking-wider">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                </svg>
+                Pembagian Berhasil Dihitung
+              </span>
+              <span id="res-timestamp-badge" class="text-xs text-[#5f6368]"></span>
+            </div>
+
+            <h1 class="text-2xl sm:text-[26px] font-normal text-[#202124] leading-tight">
+              Rincian Pemisahan Pemasukan
+            </h1>
+
+            <div class="pt-1 flex flex-wrap items-baseline gap-2">
+              <span class="text-xs sm:text-sm text-[#5f6368]">Total Pemasukan Dihitung:</span>
+              <span id="res-total-amount" class="text-xl sm:text-2xl font-bold text-[#673ab7]">Rp 0</span>
+            </div>
+          </div>
+
+          <!-- Diagram Batang Proporsi Multi-Warna -->
+          <div class="space-y-2">
+            <div id="res-proportion-bar" class="w-full h-3.5 rounded-full bg-gray-100 overflow-hidden flex gap-0.5 p-0.5 border border-[#dadce0]"></div>
+            <div id="res-proportion-legend" class="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-[#5f6368]"></div>
+          </div>
+
+          <!-- Daftar Kartu Rincian Setiap Pos + Tombol Salin -->
+          <div id="res-cards-list" class="space-y-3"></div>
+
+          <!-- Tautan Bawah Kartu Konfirmasi -->
+          <div class="pt-4 border-t border-[#dadce0] flex flex-wrap items-center justify-between gap-3">
+            <button
+              type="button"
+              id="calc-again-btn"
+              class="px-5 py-2 rounded-[4px] bg-[#673ab7] hover:bg-[#5e35b1] text-white text-sm font-medium shadow-2xs transition cursor-pointer"
+            >
+              Hitung Lagi
+            </button>
+
+            <button
+              type="button"
+              id="scroll-history-btn"
+              class="text-sm font-medium text-[#673ab7] hover:underline cursor-pointer"
+            >
+              Lihat riwayat di bawah ↓
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== PANEL RIWAYAT PERHITUNGAN ==================== -->
+    <section id="history-section" class="bg-white rounded-[8px] border border-[#dadce0] shadow-2xs overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-[#dadce0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 bg-[#f8f9fa]">
+        <div>
+          <div class="flex items-center gap-2">
+            <h2 class="text-sm font-medium text-[#202124]">Riwayat Perhitungan</h2>
+            <span id="history-count-badge" class="px-2 py-0.5 rounded-full text-[11px] font-medium bg-[#ede7f6] text-[#673ab7]">0</span>
+          </div>
+          <p class="text-xs text-[#5f6368] mt-0.5">Tersimpan otomatis di browser Anda</p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            id="copy-sheets-btn"
+            class="px-3 py-1.5 rounded-[4px] bg-[#1e8e3e] hover:bg-[#137333] disabled:bg-gray-300 disabled:cursor-not-allowed text-white text-xs font-medium flex items-center gap-1.5 transition cursor-pointer"
+          >
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/>
+            </svg>
+            <span>Salin Tabel (Google Sheets)</span>
+          </button>
+
+          <button
+            type="button"
+            id="delete-history-btn"
+            class="px-2.5 py-1.5 rounded-[4px] hover:bg-red-50 disabled:opacity-40 disabled:cursor-not-allowed text-[#d93025] text-xs font-medium transition cursor-pointer"
+          >
+            Hapus Riwayat
+          </button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-[#f8f9fa] border-b border-[#dadce0] text-[#5f6368] font-medium">
+              <th class="py-3 px-4 whitespace-nowrap">Waktu</th>
+              <th class="py-3 px-4 text-right whitespace-nowrap">Pemasukan</th>
+              <th class="py-3 px-4 whitespace-nowrap">Rincian Pembagian</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody" class="divide-y divide-[#dadce0] text-[#202124]"></tbody>
+        </table>
+      </div>
+
+      <div id="history-empty" class="py-8 px-4 text-center text-xs text-[#5f6368]">
+        Belum ada riwayat perhitungan. Masukkan nominal di atas untuk mulai memisahkan pemasukan.
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="pt-2 pb-6 text-center space-y-1">
+      <p class="text-[11px] text-[#5f6368]">
+        Pengaturan persentase dan riwayat tersimpan otomatis secara lokal di perangkat Anda.
+      </p>
+      <p class="text-sm font-medium text-[#5f6368] tracking-tight">
+        Pemisah Pemasukan <span class="font-normal">Forms</span>
+      </p>
+    </footer>
+
+  </main>
+
+  <textarea id="clipboard-helper" class="sr-only" aria-hidden="true"></textarea>
+
+  <script>
+    (function () {
+      const BUCKETS_STORAGE_KEY = 'pemisah_pemasukan_buckets_v1';
+      const HISTORY_STORAGE_KEY = 'pemisah_pemasukan_history_v1';
+
+      const COLOR_PALETTE = [
+        { hex: '#1a73e8', bg: '#f4f8fe', border: '#bfdbfe', text: '#174ea6' },
+        { hex: '#f9ab00', bg: '#fefaf0', border: '#fde68a', text: '#b06000' },
+        { hex: '#1e8e3e', bg: '#f2fbf5', border: '#bbf7d0', text: '#137333' },
+        { hex: '#9334e6', bg: '#faf5ff', border: '#e9d5ff', text: '#6b21a8' },
+        { hex: '#e52592', bg: '#fdf2f8', border: '#fbcfe8', text: '#9d174d' },
+        { hex: '#0097a7', bg: '#ecfeff', border: '#a5f3fc', text: '#155e75' },
+        { hex: '#e8710a', bg: '#fff7ed', border: '#fed7aa', text: '#9a3412' },
+      ];
+
+      const DEFAULT_BUCKETS = [
+        { id: 'b1', name: 'Kebutuhan', pct: 50, colorIdx: 0 },
+        { id: 'b2', name: 'Keinginan', pct: 30, colorIdx: 1 },
+        { id: 'b3', name: 'Tabungan', pct: 20, colorIdx: 2 },
+      ];
+
+      let buckets = [];
+      let historyRecords = [];
+
+      const formView = document.getElementById('form-view');
+      const resultView = document.getElementById('result-view');
+      const splitForm = document.getElementById('split-form');
+      const headerRatioSummary = document.getElementById('header-ratio-summary');
+
+      const cardAmount = document.getElementById('card-amount');
+      const inputAmount = document.getElementById('input-amount');
+      const clearInputXBtn = document.getElementById('clear-input-x-btn');
+      const chipResetBtn = document.getElementById('chip-reset-btn');
+      const clearFormBtn = document.getElementById('clear-form-btn');
+      const errorAmount = document.getElementById('error-amount');
+
+      const cardRatios = document.getElementById('card-ratios');
+      const bucketsListEl = document.getElementById('buckets-list');
+      const addBucketBtn = document.getElementById('add-bucket-btn');
+      const ratioStatusBar = document.getElementById('ratio-status-bar');
+      const ratioStatusText = document.getElementById('ratio-status-text');
+      const ratioDiffBadge = document.getElementById('ratio-diff-badge');
+      const autoBalanceBtn = document.getElementById('auto-balance-btn');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      const resTimestampBadge = document.getElementById('res-timestamp-badge');
+      const resTotalAmount = document.getElementById('res-total-amount');
+      const resProportionBar = document.getElementById('res-proportion-bar');
+      const resProportionLegend = document.getElementById('res-proportion-legend');
+      const resCardsList = document.getElementById('res-cards-list');
+      const calcAgainBtn = document.getElementById('calc-again-btn');
+      const scrollHistoryBtn = document.getElementById('scroll-history-btn');
+
+      const historySection = document.getElementById('history-section');
+      const historyCountBadge = document.getElementById('history-count-badge');
+      const historyTbody = document.getElementById('history-tbody');
+      const historyEmpty = document.getElementById('history-empty');
+      const copySheetsBtn = document.getElementById('copy-sheets-btn');
+      const deleteHistoryBtn = document.getElementById('delete-history-btn');
+
+      const confirmModal = document.getElementById('confirm-modal');
+      const modalCancelBtn = document.getElementById('modal-cancel-btn');
+      const modalConfirmBtn = document.getElementById('modal-confirm-btn');
+
+      function formatRibuan(num) {
+        const clean = Math.round(Number(num) || 0);
+        return clean.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
       }
 
-      function kembalikanTombol(tombol) {
-        tombol.disabled = false;
-        tombol.innerText = "Simpan Transaksi";
-        setTimeout(function() {
-          document.getElementById('pesan').innerText = "";
-        }, 5000);
+      function formatRupiah(num) {
+        return 'Rp ' + formatRibuan(num);
       }
-    </script>
-    
-  </body>
+
+      function parseRibuan(str) {
+        const digits = String(str || '').replace(/\D/g, '');
+        return digits ? parseInt(digits, 10) : 0;
+      }
+
+      function getPalette(colorIdx) {
+        return COLOR_PALETTE[colorIdx % COLOR_PALETTE.length];
+      }
+
+      function getFormattedNow() {
+        const now = new Date();
+        const pad = (n) => String(n).padStart(2, '0');
+        return `${pad(now.getDate())}/${pad(now.getMonth() + 1)}/${now.getFullYear()} ${pad(now.getHours())}:${pad(now.getMinutes())}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#039;');
+      }
+
+      function showToast(message) {
+        const container = document.getElementById('toast-container');
+        const toast = document.createElement('div');
+        toast.className = 'bg-[#323232] text-white px-4 py-2.5 rounded-[4px] shadow-lg text-xs font-medium pointer-events-auto animate-fade-in';
+        toast.textContent = message;
+        container.appendChild(toast);
+        setTimeout(() => {
+          toast.style.opacity = '0';
+          toast.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => toast.remove(), 260);
+        }, 2200);
+      }
+
+      function copyToClipboard(text, onSuccess) {
+        const helper = document.getElementById('clipboard-helper');
+        helper.value = text;
+        helper.classList.remove('sr-only');
+        helper.select();
+        helper.setSelectionRange(0, 999999);
+        try {
+          if (document.execCommand('copy') && typeof onSuccess === 'function') {
+            onSuccess();
+          }
+        } catch (err) {
+          showToast('Gagal menyalin ke clipboard.');
+        }
+        helper.classList.add('sr-only');
+      }
+
+      function loadState() {
+        try {
+          const savedBuckets = JSON.parse(localStorage.getItem(BUCKETS_STORAGE_KEY));
+          buckets = Array.isArray(savedBuckets) && savedBuckets.length >= 2
+            ? savedBuckets
+            : JSON.parse(JSON.stringify(DEFAULT_BUCKETS));
+        } catch (e) {
+          buckets = JSON.parse(JSON.stringify(DEFAULT_BUCKETS));
+        }
+
+        try {
+          const savedHistory = JSON.parse(localStorage.getItem(HISTORY_STORAGE_KEY));
+          historyRecords = Array.isArray(savedHistory) ? savedHistory : [];
+        } catch (e) {
+          historyRecords = [];
+        }
+      }
+
+      function saveBuckets() {
+        try {
+          localStorage.setItem(BUCKETS_STORAGE_KEY, JSON.stringify(buckets));
+        } catch (e) {}
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyRecords));
+        } catch (e) {
+          showToast('Gagal menyimpan riwayat ke browser.');
+        }
+      }
+
+      function calculateSplits(totalAmount, bucketList) {
+        if (totalAmount <= 0 || bucketList.length === 0) {
+          return bucketList.map(b => ({ ...b, amount: 0 }));
+        }
+        const totalPct = bucketList.reduce((acc, b) => acc + (Number(b.pct) || 0), 0);
+        if (totalPct <= 0) {
+          return bucketList.map(b => ({ ...b, amount: 0 }));
+        }
+
+        let allocated = 0;
+        return bucketList.map((b, idx) => {
+          const pct = Number(b.pct) || 0;
+          if (idx === bucketList.length - 1 && Math.round(totalPct * 100) / 100 === 100) {
+            return { ...b, amount: Math.max(0, totalAmount - allocated) };
+          }
+          const val = Math.round((totalAmount * pct) / 100);
+          allocated += val;
+          return { ...b, amount: val };
+        });
+      }
+
+      function updateLivePreviewsAndStatus() {
+        const currentIncome = parseRibuan(inputAmount.value);
+        const splits = calculateSplits(currentIncome, buckets);
+
+        buckets.forEach((b, idx) => {
+          const previewEl = document.getElementById(`preview-${b.id}`);
+          if (previewEl) {
+            if (currentIncome > 0) {
+              previewEl.textContent = formatRupiah(splits[idx].amount);
+              previewEl.classList.remove('text-[#80868b]');
+              previewEl.classList.add('text-[#202124]', 'font-semibold');
+            } else {
+              previewEl.textContent = 'Rp 0';
+              previewEl.classList.add('text-[#80868b]');
+              previewEl.classList.remove('text-[#202124]', 'font-semibold');
+            }
+          }
+        });
+
+        const rawSum = buckets.reduce((sum, b) => sum + (Number(b.pct) || 0), 0);
+        const totalPct = Math.round(rawSum * 100) / 100;
+
+        const pctSummaryStr = buckets.map(b => `${Number(b.pct) || 0}%`).join(' / ');
+        headerRatioSummary.textContent = `${buckets.length} Pos (${pctSummaryStr})`;
+
+        if (totalPct === 100) {
+          ratioStatusBar.className = 'p-3.5 rounded-[8px] border flex flex-wrap items-center justify-between gap-2 transition-colors bg-[#f2fbf5] border-emerald-200';
+          ratioStatusText.textContent = 'Total: 100% ✓';
+          ratioStatusText.className = 'text-xs sm:text-sm font-semibold text-[#1e8e3e]';
+          ratioDiffBadge.classList.add('hidden');
+          autoBalanceBtn.classList.add('hidden');
+          cardRatios.classList.remove('border-[#d93025]');
+        } else {
+          const diff = Math.round((100 - totalPct) * 100) / 100;
+          const isShort = diff > 0;
+          ratioStatusBar.className = 'p-3.5 rounded-[8px] border flex flex-wrap items-center justify-between gap-2 transition-colors bg-[#fef2f2] border-red-200';
+          ratioStatusText.textContent = `Total: ${totalPct}%`;
+          ratioStatusText.className = 'text-xs sm:text-sm font-semibold text-[#d93025]';
+
+          ratioDiffBadge.textContent = isShort ? `Kurang ${diff}%` : `Lebih ${Math.abs(diff)}%`;
+          ratioDiffBadge.className = 'text-xs font-medium px-2.5 py-0.5 rounded-full bg-red-100 text-[#d93025]';
+          ratioDiffBadge.classList.remove('hidden');
+          autoBalanceBtn.classList.remove('hidden');
+        }
+
+        const currentSignature = buckets.map(b => Number(b.pct) || 0).join(',');
+        presetBtns.forEach(btn => {
+          if (btn.dataset.preset === currentSignature) {
+            btn.className = 'preset-btn px-3 py-1.5 rounded-full text-xs font-medium border bg-[#673ab7] text-white border-[#673ab7] shadow-2xs transition cursor-pointer';
+          } else {
+            btn.className = 'preset-btn px-3 py-1.5 rounded-full text-xs font-medium border bg-white text-[#5f6368] border-[#dadce0] hover:bg-[#f0ebf8]/60 hover:text-[#673ab7] hover:border-[#673ab7]/40 transition cursor-pointer';
+          }
+        });
+      }
+
+      function renderBucketsList() {
+        const canDelete = buckets.length > 2;
+
+        bucketsListEl.innerHTML = buckets.map((b) => {
+          const palette = getPalette(b.colorIdx);
+          const pctVal = Number(b.pct) || 0;
+
+          return `
+            <div class="p-3.5 sm:p-4 rounded-[8px] border border-[#dadce0] bg-[#fafafa] hover:bg-white transition-colors space-y-2.5" data-id="${b.id}">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2.5 flex-1 min-w-0">
+                  <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${palette.hex}"></span>
+                  <input
+                    type="text"
+                    data-role="name"
+                    data-id="${b.id}"
+                    value="${escapeHtml(b.name)}"
+                    placeholder="Nama pos pembagian"
+                    class="w-full text-sm font-medium text-[#202124] bg-transparent border-b border-transparent hover:border-[#dadce0] focus:border-[#673ab7] focus:outline-none py-0.5 transition-colors"
+                  >
+                </div>
+
+                <div class="flex items-center gap-2 shrink-0">
+                  <span id="preview-${b.id}" class="text-xs text-[#80868b] bg-white px-2.5 py-1 rounded border border-[#e0e0e0]">
+                    Rp 0
+                  </span>
+                  ${canDelete ? `
+                    <button
+                      type="button"
+                      data-role="delete"
+                      data-id="${b.id}"
+                      title="Hapus pos ini"
+                      class="w-7 h-7 rounded-full hover:bg-red-50 text-[#5f6368] hover:text-[#d93025] flex items-center justify-center transition cursor-pointer"
+                    >
+                      <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/>
+                      </svg>
+                    </button>
+                  ` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center gap-3">
+                <input
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="${Math.min(100, Math.max(0, pctVal))}"
+                  data-role="slider"
+                  data-id="${b.id}"
+                  style="--thumb-color: ${palette.hex}"
+                  class="gform-slider flex-1 cursor-pointer"
+                >
+                <div class="flex items-center bg-white border border-[#dadce0] focus-within:border-[#673ab7] rounded-[4px] px-2 py-1 w-20 shrink-0">
+                  <input
+                    type="number"
+                    min="0"
+                    max="100"
+                    step="0.5"
+                    value="${pctVal}"
+                    data-role="pct"
+                    data-id="${b.id}"
+                    class="w-full text-right text-sm font-semibold text-[#202124] bg-transparent focus:outline-none"
+                  >
+                  <span class="text-xs font-medium text-[#5f6368] ml-1 select-none">%</span>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        updateLivePreviewsAndStatus();
+      }
+
+      function renderHistory() {
+        historyCountBadge.textContent = historyRecords.length;
+        copySheetsBtn.disabled = historyRecords.length === 0;
+        deleteHistoryBtn.disabled = historyRecords.length === 0;
+
+        if (historyRecords.length === 0) {
+          historyTbody.innerHTML = '';
+          historyEmpty.classList.remove('hidden');
+          return;
+        }
+
+        historyEmpty.classList.add('hidden');
+        historyTbody.innerHTML = historyRecords.map(rec => {
+          const pills = rec.splits.map(s => {
+            const palette = getPalette(s.colorIdx);
+            return `
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border" style="background-color: ${palette.bg}; border-color: ${palette.border}; color: ${palette.text}">
+                <span>${escapeHtml(s.name)} (${s.pct}%):</span>
+                <span class="font-bold">${formatRupiah(s.amount)}</span>
+              </span>
+            `;
+          }).join(' ');
+
+          return `
+            <tr class="hover:bg-[#f8f9fa] transition-colors">
+              <td class="py-3 px-4 text-[#5f6368] whitespace-nowrap align-top">${escapeHtml(rec.timestamp)}</td>
+              <td class="py-3 px-4 text-right font-bold text-[#202124] whitespace-nowrap align-top">${formatRupiah(rec.total)}</td>
+              <td class="py-3 px-4">
+                <div class="flex flex-wrap gap-1.5">${pills}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function renderResultView(record) {
+        resTimestampBadge.textContent = record.timestamp;
+        resTotalAmount.textContent = formatRupiah(record.total);
+
+        resProportionBar.innerHTML = record.splits.map(s => {
+          const palette = getPalette(s.colorIdx);
+          return `<div style="width: ${s.pct}%; background-color: ${palette.hex}" class="h-full first:rounded-l-full last:rounded-r-full transition-all" title="${escapeHtml(s.name)} (${s.pct}%)"></div>`;
+        }).join('');
+
+        resProportionLegend.innerHTML = record.splits.map(s => {
+          const palette = getPalette(s.colorIdx);
+          return `
+            <span class="inline-flex items-center gap-1.5">
+              <span class="w-2.5 h-2.5 rounded-full" style="background-color: ${palette.hex}"></span>
+              <span>${escapeHtml(s.name)} (${s.pct}%)</span>
+            </span>
+          `;
+        }).join('');
+
+        resCardsList.innerHTML = record.splits.map(s => {
+          const palette = getPalette(s.colorIdx);
+          return `
+            <div class="p-4 rounded-[8px] border flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-shadow hover:shadow-xs" style="background-color: ${palette.bg}; border-color: ${palette.border}; border-left-width: 5px; border-left-color: ${palette.hex}">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-sm font-medium text-[#202124]">${escapeHtml(s.name)}</span>
+                  <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/80" style="color: ${palette.text}">
+                    ${s.pct}%
+                  </span>
+                </div>
+                <p class="text-xl sm:text-2xl font-bold mt-1" style="color: ${palette.text}">
+                  ${formatRupiah(s.amount)}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                data-copy-amount="${s.amount}"
+                data-copy-name="${escapeHtml(s.name)}"
+                class="copy-split-btn self-start sm:self-center px-3.5 py-2 rounded-[4px] bg-white hover:bg-gray-50 active:scale-95 border border-[#dadce0] text-xs font-medium text-[#202124] flex items-center gap-1.5 shadow-2xs transition cursor-pointer"
+              >
+                <svg class="w-3.5 h-3.5 text-[#5f6368]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                </svg>
+                <span>Salin Nominal</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // --- Event Listeners ---
+      inputAmount.addEventListener('input', () => {
+        const numeric = parseRibuan(inputAmount.value);
+        inputAmount.value = numeric > 0 ? formatRibuan(numeric) : '';
+        clearInputXBtn.classList.toggle('hidden', numeric <= 0);
+        errorAmount.classList.add('hidden');
+        cardAmount.classList.remove('border-[#d93025]');
+        updateLivePreviewsAndStatus();
+      });
+
+      document.querySelectorAll('.quick-add-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const addVal = Number(btn.dataset.add) || 0;
+          const current = parseRibuan(inputAmount.value);
+          const next = current + addVal;
+          inputAmount.value = formatRibuan(next);
+          clearInputXBtn.classList.remove('hidden');
+          errorAmount.classList.add('hidden');
+          cardAmount.classList.remove('border-[#d93025]');
+          updateLivePreviewsAndStatus();
+        });
+      });
+
+      function clearAmountField() {
+        inputAmount.value = '';
+        clearInputXBtn.classList.add('hidden');
+        errorAmount.classList.add('hidden');
+        cardAmount.classList.remove('border-[#d93025]');
+        updateLivePreviewsAndStatus();
+        inputAmount.focus();
+      }
+
+      clearInputXBtn.addEventListener('click', clearAmountField);
+      chipResetBtn.addEventListener('click', clearAmountField);
+
+      clearFormBtn.addEventListener('click', () => {
+        buckets = JSON.parse(JSON.stringify(DEFAULT_BUCKETS));
+        saveBuckets();
+        renderBucketsList();
+        clearAmountField();
+        showToast('Form dan persentase dikembalikan ke awal');
+      });
+
+      presetBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const parts = btn.dataset.preset.split(',').map(Number);
+          const names = ['Kebutuhan', 'Keinginan', 'Tabungan'];
+          buckets = parts.map((pct, i) => ({
+            id: 'b' + (i + 1),
+            name: names[i] || `Pos ${i + 1}`,
+            pct,
+            colorIdx: i,
+          }));
+          saveBuckets();
+          renderBucketsList();
+        });
+      });
+
+      bucketsListEl.addEventListener('input', (e) => {
+        const target = e.target;
+        const id = target.dataset.id;
+        const role = target.dataset.role;
+        const bucket = buckets.find(b => b.id === id);
+        if (!bucket) return;
+
+        if (role === 'name') {
+          bucket.name = target.value;
+          saveBuckets();
+        } else if (role === 'slider') {
+          const val = Math.min(100, Math.max(0, Number(target.value) || 0));
+          bucket.pct = val;
+          const card = target.closest('[data-id]');
+          const numInput = card ? card.querySelector('input[data-role="pct"]') : null;
+          if (numInput) numInput.value = val;
+          saveBuckets();
+          updateLivePreviewsAndStatus();
+        } else if (role === 'pct') {
+          let val = parseFloat(target.value);
+          if (isNaN(val)) val = 0;
+          val = Math.min(100, Math.max(0, val));
+          bucket.pct = val;
+          const card = target.closest('[data-id]');
+          const slider = card ? card.querySelector('input[data-role="slider"]') : null;
+          if (slider) slider.value = Math.round(val);
+          saveBuckets();
+          updateLivePreviewsAndStatus();
+        }
+      });
+
+      bucketsListEl.addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-role="delete"]');
+        if (!delBtn || buckets.length <= 2) return;
+        const id = delBtn.dataset.id;
+        buckets = buckets.filter(b => b.id !== id);
+        saveBuckets();
+        renderBucketsList();
+      });
+
+      addBucketBtn.addEventListener('click', () => {
+        const nextIdx = buckets.length;
+        buckets.push({
+          id: 'b_' + Date.now(),
+          name: `Pos ${nextIdx + 1}`,
+          pct: 0,
+          colorIdx: nextIdx,
+        });
+        saveBuckets();
+        renderBucketsList();
+      });
+
+      autoBalanceBtn.addEventListener('click', () => {
+        const rawSum = buckets.reduce((sum, b) => sum + (Number(b.pct) || 0), 0);
+        let diff = Math.round((100 - rawSum) * 100) / 100;
+
+        for (let i = buckets.length - 1; i >= 0 && diff !== 0; i--) {
+          const cur = Number(buckets[i].pct) || 0;
+          const next = Math.min(100, Math.max(0, Math.round((cur + diff) * 100) / 100));
+          diff = Math.round((diff - (next - cur)) * 100) / 100;
+          buckets[i].pct = next;
+        }
+
+        saveBuckets();
+        renderBucketsList();
+        showToast('Persentase otomatis disesuaikan menjadi 100%');
+      });
+
+      splitForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const income = parseRibuan(inputAmount.value);
+        const totalPct = Math.round(buckets.reduce((s, b) => s + (Number(b.pct) || 0), 0) * 100) / 100;
+
+        if (income <= 0) {
+          errorAmount.classList.remove('hidden');
+          cardAmount.classList.add('border-[#d93025]');
+          inputAmount.focus();
+          return;
+        }
+
+        if (totalPct !== 100) {
+          cardRatios.classList.add('border-[#d93025]');
+          cardRatios.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Total persentase harus 100% terlebih dahulu');
+          return;
+        }
+
+        const cleanBuckets = buckets.map((b, i) => ({
+          ...b,
+          name: b.name.trim() || `Pos ${i + 1}`,
+          pct: Number(b.pct) || 0,
+        }));
+
+        const splits = calculateSplits(income, cleanBuckets);
+        const record = {
+          id: Date.now(),
+          timestamp: getFormattedNow(),
+          total: income,
+          splits,
+        };
+
+        historyRecords.unshift(record);
+        if (historyRecords.length > 100) historyRecords.pop();
+        saveHistory();
+        renderHistory();
+        renderResultView(record);
+
+        formView.classList.add('hidden');
+        resultView.classList.remove('hidden');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      resCardsList.addEventListener('click', (e) => {
+        const btn = e.target.closest('.copy-split-btn');
+        if (!btn) return;
+        const amount = btn.dataset.copyAmount;
+        const name = btn.dataset.copyName;
+        copyToClipboard(amount, () => {
+          showToast(`Nominal ${name} (${formatRibuan(amount)}) disalin`);
+        });
+      });
+
+      calcAgainBtn.addEventListener('click', () => {
+        resultView.classList.add('hidden');
+        formView.classList.remove('hidden');
+        inputAmount.select();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+
+      scrollHistoryBtn.addEventListener('click', () => {
+        historySection.scrollIntoView({ behavior: 'smooth' });
+      });
+
+      copySheetsBtn.addEventListener('click', () => {
+        if (historyRecords.length === 0) return;
+        const header = ['Waktu', 'Pemasukan (Rp)', 'Rincian Pembagian'].join('\t');
+        const rows = historyRecords.map(rec => {
+          const detail = rec.splits.map(s => `${s.name} (${s.pct}%): ${s.amount}`).join(' | ');
+          return [rec.timestamp, rec.total, detail].join('\t');
+        });
+        copyToClipboard([header, ...rows].join('\n'), () => {
+          showToast('Tabel disalin! Tinggal tempel (Ctrl+V) di Google Sheets');
+        });
+      });
+
+      deleteHistoryBtn.addEventListener('click', () => {
+        if (historyRecords.length === 0) return;
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      modalCancelBtn.addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      modalConfirmBtn.addEventListener('click', () => {
+        historyRecords = [];
+        saveHistory();
+        renderHistory();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        showToast('Seluruh riwayat berhasil dihapus');
+      });
+
+      // Inisialisasi
+      loadState();
+      renderBucketsList();
+      renderHistory();
+    })();
+  </script>
+</body>
 </html>
