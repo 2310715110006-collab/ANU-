@@ -1,0 +1,57 @@
+
+name: ANDARIS TV - Automatic Video Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      judul:
+        description: "Judul atau topik video"
+        required: true
+        type: string
+        default: "Kenapa Laut Berwarna Biru?"
+
+permissions:
+  contents: read
+
+jobs:
+  produksi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Mengambil repository
+        uses: actions/checkout@v4
+
+      - name: Menyiapkan Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Memasang FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+
+      - name: Memasang library Python
+        run: |
+          python -m pip install --upgrade pip
+          pip install requests edge-tts Pillow
+
+      - name: Menjalankan mesin produksi ANDARIS TV
+        env:
+          JUDUL: ${{ inputs.judul }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PEXELS_API_KEY: ${{ secrets.PEXELS_API_KEY || 'NOT_CONFIGURED' }}
+          SUARA: id-ID-ArdiNeural
+          GEMINI_MODEL: gemini-flash-latest
+        run: |
+          python pipeline.py
+
+      - name: Menyimpan hasil produksi
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANDARIS-TV-Hasil-Produksi
+          path: hasil/
+          if-no-files-found: warn
+          retention-days: 14
